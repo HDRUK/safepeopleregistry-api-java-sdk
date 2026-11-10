@@ -51,7 +51,7 @@ import uk.ac.hdruk.safepeopleregistryapi.JSON;
 /**
  * CustodianUserBulkStoreRequest
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-03T12:18:39.378523076Z[Etc/UTC]", comments = "Generator version: 7.24.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-10T16:33:05.282403262Z[Etc/UTC]", comments = "Generator version: 7.24.0")
 public class CustodianUserBulkStoreRequest {
   public static final String SERIALIZED_NAME_USERS = "users";
   @SerializedName(SERIALIZED_NAME_USERS)
