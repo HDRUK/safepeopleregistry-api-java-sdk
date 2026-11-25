@@ -48,7 +48,7 @@ import uk.ac.hdruk.safepeopleregistryapi.JSON;
 /**
  * CustodianUserBulkStoreRequestUsersInner
  */
-@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-10T16:33:05.282403262Z[Etc/UTC]", comments = "Generator version: 7.24.0")
+@javax.annotation.Generated(value = "org.openapitools.codegen.languages.JavaClientCodegen", date = "2026-11-25T09:39:43.450646465Z[Etc/UTC]", comments = "Generator version: 7.24.0")
 public class CustodianUserBulkStoreRequestUsersInner {
   public static final String SERIALIZED_NAME_FIRST_NAME = "first_name";
   @SerializedName(SERIALIZED_NAME_FIRST_NAME)
@@ -72,7 +72,9 @@ public class CustodianUserBulkStoreRequestUsersInner {
   public enum PermissionEnum {
     CUSTODIAN_ADMIN("CUSTODIAN_ADMIN"),
     
-    CUSTODIAN_APPROVER("CUSTODIAN_APPROVER");
+    CUSTODIAN_APPROVER("CUSTODIAN_APPROVER"),
+    
+    CUSTODIAN_READ_ONLY("CUSTODIAN_READ_ONLY");
 
     private String value;
 

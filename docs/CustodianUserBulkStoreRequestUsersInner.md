@@ -20,6 +20,7 @@
 |---- | -----|
 | CUSTODIAN_ADMIN | &quot;CUSTODIAN_ADMIN&quot; |
 | CUSTODIAN_APPROVER | &quot;CUSTODIAN_APPROVER&quot; |
+| CUSTODIAN_READ_ONLY | &quot;CUSTODIAN_READ_ONLY&quot; |
 
 
 
