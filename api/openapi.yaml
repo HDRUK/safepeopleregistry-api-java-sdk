@@ -35,6 +35,8 @@ tags:
   name: Affiliation
 - description: Custodians
   name: Custodians
+- description: UserDeclarations
+  name: UserDeclarations
 - description: Custodian Project Organisations
   name: Custodian Project Organisations
 - description: organisations
@@ -47,6 +49,8 @@ tags:
   name: CustodianUsers
 - description: CustodianUser
   name: CustodianUser
+- description: DataAccessRequest
+  name: DataAccessRequest
 - description: Endorsement
   name: Endorsement
 - description: Endorsements
@@ -140,6 +144,153 @@ paths:
       tags:
       - CustodianUser
       x-content-type: application/json
+      x-accepts:
+      - application/json
+  /api/v1/projects/{id}/data_access_request:
+    post:
+      description: "Only researchers on the project. Returns a short-lived DAM session\
+        \ token, the project's dataset ids (to list its applications in the DAM) and\
+        \ the applications still in progress. Nothing is created."
+      operationId: a1a2829c6796371c6818a152d9344c0f
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/a1a2829c6796371c6818a152d9344c0f_200_response"
+          description: Success
+        "400":
+          description: The project has no data custodians
+        "403":
+          description: Not a researcher on the project
+        "502":
+          description: The Data Access Module returned an error
+        "503":
+          description: The Data Access Module is not configured
+      security:
+      - bearerAuth: []
+      summary: Open the researcher's data access requests for a project
+      tags:
+      - DataAccessRequest
+      x-accepts:
+      - application/json
+  /api/v1/projects/{id}/data_access_request/applications:
+    post:
+      description: "Only researchers on the project, and only when none of theirs\
+        \ for it is in progress (a draft, or being reviewed)."
+      operationId: b71e5dd2f76643e2f85afcba8d14afe0
+      parameters:
+      - explode: false
+        in: path
+        name: id
+        required: true
+        schema:
+          type: integer
+        style: simple
+      responses:
+        "201":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/b71e5dd2f76643e2f85afcba8d14afe0_201_response"
+          description: Created
+        "400":
+          description: The project has no data custodians
+        "403":
+          description: Not a researcher on the project
+        "409":
+          description: A request for the project is already in progress
+        "502":
+          description: The Data Access Module returned an error
+        "503":
+          description: The Data Access Module is not configured
+      security:
+      - bearerAuth: []
+      summary: Start a new data access request for a project
+      tags:
+      - DataAccessRequest
+      x-accepts:
+      - application/json
+  /api/v1/data_access_module/session:
+    post:
+      operationId: 2680f14c838b5bd3d22b7dda5ad01d57
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/_2680f14c838b5bd3d22b7dda5ad01d57_200_response"
+          description: Success
+        "502":
+          description: The Data Access Module returned an error
+        "503":
+          description: The Data Access Module is not configured
+      security:
+      - bearerAuth: []
+      summary: A fresh Data Access Module session token for the signed-in user
+      tags:
+      - DataAccessRequest
+      x-accepts:
+      - application/json
+  /api/v1/data_access_module/custodian_session:
+    post:
+      description: "For the embedded custodian screens. The DAM permissions follow\
+        \ the user's SPR permissions: every custodian user reviews; CUSTODIAN_APPROVER\
+        \ also decides and assigns reviewers; CUSTODIAN_ADMIN also sets up the custodian's\
+        \ form and notifications (settings: true)."
+      operationId: 4d6e8226561fe7294f259a77026c7787
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/_4d6e8226561fe7294f259a77026c7787_200_response"
+          description: Success
+        "403":
+          description: Not a custodian user
+        "502":
+          description: The Data Access Module returned an error
+        "503":
+          description: The Data Access Module is not configured
+      security:
+      - bearerAuth: []
+      summary: A Data Access Module session token for a custodian user
+      tags:
+      - DataAccessRequest
+      x-accepts:
+      - application/json
+  /api/v1/data_access_module/custodian_settings:
+    post:
+      description: Signs the user in to the DAM web app at their custodian's application
+        form templates. CUSTODIAN_ADMIN only.
+      operationId: 28557622d0c510a23def7cae211851d2
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/_28557622d0c510a23def7cae211851d2_200_response"
+          description: Success
+        "403":
+          description: Not a custodian admin
+        "502":
+          description: The Data Access Module returned an error
+        "503":
+          description: The Data Access Module is not configured
+      security:
+      - bearerAuth: []
+      summary: A one-time link to the Data Access Module's settings for a custodian
+        admin
+      tags:
+      - DataAccessRequest
       x-accepts:
       - application/json
   /api/v1/features:
@@ -776,6 +927,54 @@ components:
           example: 1111-2222-3333-4444-5555
           type: string
       title: Custodian
+      type: object
+    CustodianDeclaration:
+      description: A Custodian's User declaration settings and its current version
+      properties:
+        id:
+          example: 1
+          type: integer
+        custodian_id:
+          example: 1
+          type: integer
+        validity_months:
+          description: null = indefinite
+          example: 12
+          nullable: true
+          type: integer
+        requires_manual_check:
+          example: true
+          type: boolean
+        current_version:
+          $ref: "#/components/schemas/CustodianDeclarationVersion"
+        updated_at:
+          format: date-time
+          type: string
+      title: CustodianDeclaration
+      type: object
+    CustodianDeclarationVersion:
+      properties:
+        id:
+          description: An immutable version of a Custodian's User declaration.
+          example: 3
+          type: integer
+        version:
+          example: 3
+          type: integer
+        type:
+          enum:
+          - embedded
+          - pdf
+          type: string
+        body:
+          nullable: true
+          type: string
+        file:
+          $ref: "#/components/schemas/CustodianDeclarationVersion_file"
+        created_at:
+          format: date-time
+          type: string
+      title: CustodianDeclarationVersion
       type: object
     CustodianHasProjectOrganisation:
       description: Custodian approval status for a project organisation
@@ -2615,6 +2814,45 @@ components:
           type: string
       title: User
       type: object
+    UserDeclarationSignature:
+      properties:
+        id:
+          description: |-
+            A User's signature of one version of a Custodian's declaration.
+
+            Everything except the reminder timestamps is covered by the seal, and the model refuses
+            to change sealed fields once written.
+          type: integer
+        custodian_id:
+          type: integer
+        registry_id:
+          type: integer
+        method:
+          enum:
+          - typed
+          - upload
+          type: string
+        signed_name:
+          nullable: true
+          type: string
+        signed_at:
+          format: date-time
+          type: string
+        expires_at:
+          format: date-time
+          nullable: true
+          type: string
+        status:
+          enum:
+          - signed
+          - expired
+          type: string
+        version:
+          $ref: "#/components/schemas/CustodianDeclarationVersion"
+        file:
+          $ref: "#/components/schemas/CustodianDeclarationVersion_file"
+      title: UserDeclarationSignature
+      type: object
     UserHasCustodianPermission:
       description: "Pivot model representing the relationship between users, custodians,\
         \ and permissions"
@@ -2848,6 +3086,147 @@ components:
         message:
           example: error
           type: string
+      type: object
+    a1a2829c6796371c6818a152d9344c0f_200_response_data:
+      example:
+        token: token
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        dataset_ids:
+        - dataset_ids
+        - dataset_ids
+        in_progress:
+        - in_progress
+        - in_progress
+      properties:
+        token:
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        dataset_ids:
+          items:
+            type: string
+          type: array
+        in_progress:
+          description: "Application uuids, newest first"
+          items:
+            type: string
+          type: array
+      type: object
+    a1a2829c6796371c6818a152d9344c0f_200_response:
+      example:
+        message: success
+        data:
+          token: token
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          dataset_ids:
+          - dataset_ids
+          - dataset_ids
+          in_progress:
+          - in_progress
+          - in_progress
+      properties:
+        message:
+          example: success
+          type: string
+        data:
+          $ref: "#/components/schemas/a1a2829c6796371c6818a152d9344c0f_200_response_data"
+      type: object
+    b71e5dd2f76643e2f85afcba8d14afe0_201_response_data:
+      example:
+        application_uuid: application_uuid
+      properties:
+        application_uuid:
+          type: string
+      type: object
+    b71e5dd2f76643e2f85afcba8d14afe0_201_response:
+      example:
+        message: success
+        data:
+          application_uuid: application_uuid
+      properties:
+        message:
+          example: success
+          type: string
+        data:
+          $ref: "#/components/schemas/b71e5dd2f76643e2f85afcba8d14afe0_201_response_data"
+      type: object
+    _2680f14c838b5bd3d22b7dda5ad01d57_200_response_data:
+      example:
+        token: token
+        expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        token:
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+      type: object
+    _2680f14c838b5bd3d22b7dda5ad01d57_200_response:
+      example:
+        message: success
+        data:
+          token: token
+          expires_at: 2000-01-23T04:56:07.000+00:00
+      properties:
+        message:
+          example: success
+          type: string
+        data:
+          $ref: "#/components/schemas/_2680f14c838b5bd3d22b7dda5ad01d57_200_response_data"
+      type: object
+    _4d6e8226561fe7294f259a77026c7787_200_response_data:
+      example:
+        token: token
+        expires_at: 2000-01-23T04:56:07.000+00:00
+        team_id: team_id
+        settings: true
+      properties:
+        token:
+          type: string
+        expires_at:
+          format: date-time
+          type: string
+        team_id:
+          description: "The custodian's id, its team id in the DAM"
+          type: string
+        settings:
+          description: Whether the user can open the DAM settings
+          type: boolean
+      type: object
+    _4d6e8226561fe7294f259a77026c7787_200_response:
+      example:
+        message: success
+        data:
+          token: token
+          expires_at: 2000-01-23T04:56:07.000+00:00
+          team_id: team_id
+          settings: true
+      properties:
+        message:
+          example: success
+          type: string
+        data:
+          $ref: "#/components/schemas/_4d6e8226561fe7294f259a77026c7787_200_response_data"
+      type: object
+    _28557622d0c510a23def7cae211851d2_200_response_data:
+      example:
+        url: url
+      properties:
+        url:
+          type: string
+      type: object
+    _28557622d0c510a23def7cae211851d2_200_response:
+      example:
+        message: success
+        data:
+          url: url
+      properties:
+        message:
+          example: success
+          type: string
+        data:
+          $ref: "#/components/schemas/_28557622d0c510a23def7cae211851d2_200_response_data"
       type: object
     featureIndex_200_response_data:
       example:
@@ -3512,6 +3891,14 @@ components:
       properties:
         message:
           example: An error occurred
+          type: string
+      type: object
+    CustodianDeclarationVersion_file:
+      nullable: true
+      properties:
+        id:
+          type: integer
+        name:
           type: string
       type: object
 
